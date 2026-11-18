@@ -181,6 +181,13 @@
 .lw-list{display:flex;flex-direction:column;gap:4px;max-height:350px;overflow-y:auto}.lw-item{display:grid;grid-template-columns:54px minmax(0,1fr);gap:3px 8px;padding:8px 10px;border-radius:7px}.lw-card-top{grid-column:1;grid-row:1/3;display:flex;flex-direction:column;justify-content:center;gap:4px;margin:0}.lw-medal{font-size:13px}.lw-num{font-size:8px;min-width:0}.lw-score{font-size:15px}.lw-score .u{font-size:9px}.lw-name{grid-column:2;align-self:end;font-size:10px}.lw-tags{grid-column:2;margin:0}.lw-group{font-size:9px}.lw-lvl{font-size:7px}.lw-empty{padding:20px 8px}
 @media(max-width:440px){.lw-grid{grid-template-columns:110px minmax(0,1fr);gap:8px}.lw-left{padding:12px 5px}.lw-ring-wrap,.lw-ring-svg{width:94px;height:94px}.lw-ring-num{font-size:26px}.lw-right{padding:12px 9px}.lw-upd-txt{font-size:8px}.compact-result{border-left:0;padding-left:0}.lw-board-tag{display:none}.lw-ring-caption{font-size:8px}}
 @media(max-width:300px){.lw-grid{grid-template-columns:1fr}.lw-left{flex-direction:row;justify-content:center;gap:8px;flex-wrap:wrap}.lw-live-row{margin:0}.lw-ring-wrap{margin:0}}
+
+/* notion-columns-20261118: row-major ranking, responsive card columns */
+.lw-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-content:start}
+.lw-item{min-width:0;grid-template-columns:44px minmax(0,1fr);padding:9px 8px;column-gap:6px}
+.lw-name{font-size:9px;overflow-wrap:anywhere}.lw-tags{min-width:0}.lw-empty{grid-column:1/-1}
+@media(min-width:1050px){.lw-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.lw-list{grid-template-columns:1fr}}
 </style></head><body>
   <!-- ── LIVE TESTING WIDGET ── -->
   <div class="live-widget-wrap" style="--delay:0.04s">
