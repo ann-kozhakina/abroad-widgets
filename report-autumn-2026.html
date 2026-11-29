@@ -182,17 +182,35 @@ body { font-family: var(--font-body); background: var(--bg); color: var(--text);
 <script>
 'use strict';
 const SHEET_ID      = '1AvTpRonttEi1WWHFnKm1FIXVYZb9oJ3p99SURJwUDh4';
-const TOTAL_ENROLLED = 79;
+const TOTAL_ENROLLED = 74;
 
 function gvizUrl(sheet) {
   return `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&headers=1&sheet=${encodeURIComponent(sheet)}`;
 }
-async function fetchSheet(sheet) {
-  const r   = await fetch(gvizUrl(sheet),{cache:'no-store'});
-  const txt = await r.text();
-  const m   = txt.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\)/);
-  if (!m) throw new Error(`Не удалось загрузить лист «${sheet}»`);
-  return JSON.parse(m[1]).table.rows;
+let requestId = 0;
+function fetchSheet(sheet) {
+  return new Promise((resolve, reject) => {
+    const callback = '__abRoadReport' + (++requestId);
+    const script = document.createElement('script');
+    const cleanup = () => {
+      clearTimeout(timer);
+      script.remove();
+      delete window[callback];
+    };
+    const fail = message => { cleanup(); reject(new Error(message)); };
+    const timer = setTimeout(() => fail('Превышено время ожидания Google Таблицы. Обновите страницу.'), 20000);
+    window[callback] = response => {
+      cleanup();
+      if (response.status === 'error' || !response.table) {
+        reject(new Error('Google Таблица не вернула данные: ' + (response.errors || []).map(e => e.detailed_message || e.message || e.reason).join('; ')));
+        return;
+      }
+      resolve(response.table.rows);
+    };
+    script.onerror = () => fail('Не удалось подключиться к Google Таблице. Проверьте интернет и доступ к docs.google.com.');
+    script.src = gvizUrl(sheet).replace('out:json', 'out:json;responseHandler:' + callback);
+    document.head.appendChild(script);
+  });
 }
 
 function strVal(c) { return (!c || c.v == null) ? '' : String(c.v).trim(); }
@@ -567,7 +585,7 @@ function render(students) {
       <div class="loading" style="color:var(--bordeaux)">
         <div style="font-size:14px;font-weight:700">Ошибка загрузки</div>
         <div style="font-size:11px;color:var(--text-hint)">${e.message}</div>
-        <div style="font-size:11px;color:var(--text-hint);margin-top:4px">Открывай с веб-сервера, не через file://</div>
+        <div style="font-size:11px;color:var(--text-hint);margin-top:4px">Проверь подключение к интернету и доступ к Google Таблице, затем обнови страницу.</div>
       </div>`;
   }
 })();
